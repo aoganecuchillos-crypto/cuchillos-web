@@ -38,6 +38,11 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 .5em; }
 .announce { background: var(--ink); color: #e8ecf3; font-size: 13px; letter-spacing: .04em; }
 .announce-inner { display: flex; justify-content: center; gap: 28px; padding: 8px 0; flex-wrap: wrap; }
 .announce span + span::before { content: "·"; margin-right: 28px; color: var(--orange); }
+/* Navidad: franja tipo bastón de dulce. Bórrala después de las fiestas. */
+.announce::after {
+  content: ""; display: block; height: 5px;
+  background: repeating-linear-gradient(-45deg, #d42a2a 0 10px, #fff 10px 20px);
+}
 
 /* ---------- Header ---------- */
 .topbar {
