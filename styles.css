@@ -192,6 +192,10 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 .5em; }
 .linea-head { margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .linea-head h3 { font-size: 28px; margin-bottom: 4px; }
 .linea-head p { color: var(--muted); margin: 0; }
+.linea-promo {
+  margin-top: 12px !important; padding: 10px 14px; border-radius: 10px;
+  background: #fde9e0; color: var(--orange-deep) !important; font-weight: 700; font-size: 15px;
+}
 .product {
   background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
   display: flex; flex-direction: column; overflow: hidden;
@@ -412,7 +416,8 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 .5em; }
   .detail-info { padding: 20px; }
   .detail-info h2 { font-size: 28px; }
   .announce { font-size: 12px; }
-  .announce span:nth-child(3) { display: none; }
+  .announce span:nth-child(n+2) { display: none; }
+  .badge { font-size: 10px; letter-spacing: .02em; padding: 3px 8px; top: 8px; left: 8px; white-space: nowrap; }
   .announce-inner { gap: 4px 14px; }
   .announce span + span::before { margin-right: 14px; }
   .care, .care ul { grid-template-columns: 1fr; }

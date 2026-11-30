@@ -25,6 +25,8 @@ var LINEAS = [
   {
     id: "daovua",
     titulo: "Dao Vua · Forjado artesanal",
+    // Promoción visible en la tienda y en la ficha. Bórrala para quitarla.
+    promo: "Promo Navidad: por la compra de un Dao Vua, llévate 3 afilados gratis. Consulta condiciones por DM o WhatsApp.",
     texto: "Forjados a mano en Vietnam en acero al carbono 52100. Filo muy agudo y duradero, fácil de reafilar. Todos incluyen su saya de madera.",
     // Se muestra en la ficha de cada cuchillo de esta línea
     detalle: "El 52100 es un acero alto en carbono y cromo, el mismo que se usa en rodamientos industriales por su resistencia. Su grano muy fino permite un filo agudísimo que dura más entre afilados y resiste el desgaste del uso diario. Se reafila con facilidad en piedra y, con el tiempo, desarrolla una pátina que lo protege y le da carácter único a cada hoja."
@@ -59,6 +61,7 @@ var PRODUCTS = [
   {
     id: "dv-gyuto",
     linea: "daovua",
+    etiqueta: "+3 afilados gratis",
     nombre: "Gyuto",
     tipo: "chef",
     marca: "Dao Vua",
@@ -74,6 +77,7 @@ var PRODUCTS = [
   {
     id: "dv-nakiri",
     linea: "daovua",
+    etiqueta: "+3 afilados gratis",
     nombre: "Nakiri",
     tipo: "verduras",
     marca: "Dao Vua",
@@ -89,6 +93,7 @@ var PRODUCTS = [
   {
     id: "dv-yanagiba",
     linea: "daovua",
+    etiqueta: "+3 afilados gratis",
     nombre: "Yanagiba",
     tipo: "yanagiba",
     marca: "Dao Vua",
@@ -104,6 +109,7 @@ var PRODUCTS = [
   {
     id: "dv-deba",
     linea: "daovua",
+    etiqueta: "+3 afilados gratis",
     nombre: "Deba",
     tipo: "deba",
     marca: "Dao Vua",
@@ -119,6 +125,7 @@ var PRODUCTS = [
   {
     id: "dv-cleaver",
     linea: "daovua",
+    etiqueta: "+3 afilados gratis",
     nombre: "Cleaver",
     tipo: "cleaver",
     marca: "Dao Vua",
@@ -134,6 +141,7 @@ var PRODUCTS = [
   {
     id: "dv-kiri-cleaver",
     linea: "daovua",
+    etiqueta: "+3 afilados gratis",
     nombre: "Kiri-Cleaver",
     tipo: "cleaver",
     marca: "Dao Vua",

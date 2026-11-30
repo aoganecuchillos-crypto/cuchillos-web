@@ -84,7 +84,8 @@
       if (!items.length) return "";
       return (
         '<div class="linea">' +
-          '<header class="linea-head"><h3>' + esc(l.titulo) + "</h3><p>" + esc(l.texto) + "</p></header>" +
+          '<header class="linea-head"><h3>' + esc(l.titulo) + "</h3><p>" + esc(l.texto) + "</p>" +
+            (l.promo ? '<p class="linea-promo">🎁 ' + esc(l.promo) + "</p>" : "") + "</header>" +
           '<div class="product-grid">' + items.map(productCard).join("") + "</div>" +
         "</div>"
       );
@@ -185,6 +186,7 @@
         "<p>" + esc(p.descripcion) + "</p>" +
         (tipo ? '<p class="detail-uso"><strong>Uso:</strong> ' + esc(tipo.uso) + "</p>" : "") +
         (p.incluye ? '<p class="detail-uso"><strong>Incluye:</strong> ' + esc(p.incluye) + "</p>" : "") +
+        (linea && linea.promo ? '<p class="linea-promo">🎁 ' + esc(linea.promo) + "</p>" : "") +
         (linea && linea.detalle ? '<p class="detail-steel">' + esc(linea.detalle) + "</p>" : "") +
         '<div class="detail-price">' + priceHtml(p) + "</div>" +
         stockHtml(p) +
