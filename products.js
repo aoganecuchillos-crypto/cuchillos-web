@@ -71,7 +71,7 @@ var PRODUCTS = [
     acero: "Acero 52100 al carbono · Forjado a mano",
     medidas: "Hoja 25 cm · Mango 14 cm",
     descripcion: "El clásico cuchillo de chef. Versátil para cortar proteínas, verduras y hierbas.",
-    stock: 2,
+    stock: 1,
     precio: 169990
   },
   {
@@ -119,7 +119,7 @@ var PRODUCTS = [
     acero: "Acero 52100 al carbono · Forjado a mano",
     medidas: "Hoja 20 cm · Mango 13 cm",
     descripcion: "Hoja gruesa y pesada para despiezar pescado y trabajar huesos pequeños.",
-    stock: 3,
+    stock: 2,
     precio: 159990
   },
   {
