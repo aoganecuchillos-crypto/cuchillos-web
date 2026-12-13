@@ -87,7 +87,7 @@ var PRODUCTS = [
     acero: "Acero 52100 al carbono · Forjado a mano",
     medidas: "Hoja 18 cm · Mango 13 cm",
     descripcion: "Hoja recta y rectangular, ideal para verduras y cortes finos y parejos.",
-    stock: 1,
+    stock: 0,
     precio: 159990
   },
   {
@@ -151,7 +151,7 @@ var PRODUCTS = [
     acero: "Acero 52100 al carbono · Forjado a mano",
     medidas: "Hoja 20 cm · Mango 13 cm",
     descripcion: "Cleaver con punta en ángulo tipo kiritsuke. Más control en cortes de precisión.",
-    stock: 2,
+    stock: 1,
     precio: 169990
   },
 
