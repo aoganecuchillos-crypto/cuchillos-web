@@ -21,12 +21,32 @@ var AFILADO = [
 ];
 
 // Cada línea de cuchillos aparece como un bloque separado en la tienda
+// ============================================================
+//  OFERTA DE NAVIDAD (se apaga sola)
+//  Hasta la fecha "hasta" (hora de Chile) los productos con "precioOferta"
+//  se venden a ese precio y se muestran los avisos de la promo.
+//  Después vuelven solos los precios normales y se ocultan los avisos.
+// ============================================================
+var OFERTA = {
+  hasta: "2026-12-21T21:21:00-03:00", // 21-12 a las 21:21
+  etiqueta: "Oferta + 4 afilados"
+};
+
+function ofertaActiva(ahora) {
+  return (ahora || Date.now()) < Date.parse(OFERTA.hasta);
+}
+
+// Precio que se cobra hoy (con oferta si corresponde)
+function precioActual(p, ahora) {
+  return typeof p.precioOferta === "number" && ofertaActiva(ahora) ? p.precioOferta : p.precio;
+}
+
 var LINEAS = [
   {
     id: "daovua",
     titulo: "Dao Vua · Forjado artesanal",
-    // Promoción visible en la tienda y en la ficha. Bórrala para quitarla.
-    promo: "Promo Navidad: compra un Dao Vua y te regalamos 3 afilados gratis para otros cuchillos que tengas en casa. Consulta condiciones por DM o WhatsApp.",
+    // Promoción visible en la tienda y en la ficha mientras dure la OFERTA.
+    promo: "Oferta de Navidad: Dao Vua a $149.990 y te regalamos 4 afilados gratis para otros cuchillos que tengas en casa. Válido hasta el 21-12 a las 21:21.",
     texto: "Forjados a mano en Vietnam en acero al carbono 52100. Filo muy agudo y duradero, fácil de reafilar. Todos incluyen su saya de madera.",
     // Se muestra en la ficha de cada cuchillo de esta línea
     detalle: "El 52100 es un acero alto en carbono y cromo, el mismo que se usa en rodamientos industriales por su resistencia. Su grano muy fino permite un filo agudísimo que dura más entre afilados y resiste el desgaste del uso diario. Se reafila con facilidad en piedra y, con el tiempo, desarrolla una pátina que lo protege y le da carácter único a cada hoja."
@@ -61,7 +81,6 @@ var PRODUCTS = [
   {
     id: "dv-gyuto",
     linea: "daovua",
-    etiqueta: "+3 afilados gratis",
     nombre: "Gyuto",
     tipo: "chef",
     marca: "Dao Vua",
@@ -72,12 +91,12 @@ var PRODUCTS = [
     medidas: "Hoja 25 cm · Mango 14 cm",
     descripcion: "El clásico cuchillo de chef. Versátil para cortar proteínas, verduras y hierbas.",
     stock: 1,
-    precio: 169990
+    precio: 169990,
+    precioOferta: 149990
   },
   {
     id: "dv-nakiri",
     linea: "daovua",
-    etiqueta: "+3 afilados gratis",
     nombre: "Nakiri",
     tipo: "verduras",
     marca: "Dao Vua",
@@ -88,12 +107,12 @@ var PRODUCTS = [
     medidas: "Hoja 18 cm · Mango 13 cm",
     descripcion: "Hoja recta y rectangular, ideal para verduras y cortes finos y parejos.",
     stock: 0,
-    precio: 159990
+    precio: 159990,
+    precioOferta: 149990
   },
   {
     id: "dv-yanagiba",
     linea: "daovua",
-    etiqueta: "+3 afilados gratis",
     nombre: "Yanagiba",
     tipo: "yanagiba",
     marca: "Dao Vua",
@@ -104,12 +123,12 @@ var PRODUCTS = [
     medidas: "Hoja 28 cm · Mango 14,5 cm",
     descripcion: "Hoja larga y delgada para cortar pescado crudo en un solo movimiento.",
     stock: 2,
-    precio: 169990
+    precio: 169990,
+    precioOferta: 149990
   },
   {
     id: "dv-deba",
     linea: "daovua",
-    etiqueta: "+3 afilados gratis",
     nombre: "Deba",
     tipo: "deba",
     marca: "Dao Vua",
@@ -120,12 +139,12 @@ var PRODUCTS = [
     medidas: "Hoja 20 cm · Mango 13 cm",
     descripcion: "Hoja gruesa y pesada para despiezar pescado y trabajar huesos pequeños.",
     stock: 2,
-    precio: 159990
+    precio: 159990,
+    precioOferta: 149990
   },
   {
     id: "dv-cleaver",
     linea: "daovua",
-    etiqueta: "+3 afilados gratis",
     nombre: "Cleaver",
     tipo: "cleaver",
     marca: "Dao Vua",
@@ -136,12 +155,12 @@ var PRODUCTS = [
     medidas: "Hoja 20 cm · Mango 14 cm",
     descripcion: "Hoja ancha de estilo chino. Pica, aplasta y traslada ingredientes.",
     stock: 1,
-    precio: 169990
+    precio: 169990,
+    precioOferta: 149990
   },
   {
     id: "dv-kiri-cleaver",
     linea: "daovua",
-    etiqueta: "+3 afilados gratis",
     nombre: "Kiri-Cleaver",
     tipo: "cleaver",
     marca: "Dao Vua",
@@ -152,7 +171,8 @@ var PRODUCTS = [
     medidas: "Hoja 20 cm · Mango 13 cm",
     descripcion: "Cleaver con punta en ángulo tipo kiritsuke. Más control en cortes de precisión.",
     stock: 1,
-    precio: 169990
+    precio: 169990,
+    precioOferta: 149990
   },
 
   // ---------- XINZUO ----------
@@ -275,5 +295,5 @@ var GALERIA = [
 
 // Permite que el servidor de pagos (api/checkout.js) lea este mismo catálogo
 if (typeof module !== "undefined") {
-  module.exports = { SITE: SITE, PRODUCTS: PRODUCTS };
+  module.exports = { SITE: SITE, PRODUCTS: PRODUCTS, precioActual: precioActual };
 }

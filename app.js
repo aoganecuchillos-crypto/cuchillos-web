@@ -85,7 +85,7 @@
       return (
         '<div class="linea">' +
           '<header class="linea-head"><h3>' + esc(l.titulo) + "</h3><p>" + esc(l.texto) + "</p>" +
-            (l.promo ? '<p class="linea-promo">🎁 ' + esc(l.promo) + "</p>" : "") + "</header>" +
+            (l.promo && ofertaActiva() ? '<p class="linea-promo">🎁 ' + esc(l.promo) + "</p>" : "") + "</header>" +
           '<div class="product-grid">' + items.map(productCard).join("") + "</div>" +
         "</div>"
       );
@@ -98,7 +98,7 @@
 
   function stockHtml(p) {
     if (isAgotado(p) || typeof p.stock !== "number" || p.stock > 3) return "";
-    return '<p class="stock">' + (p.stock === 1 ? "Última unidad" : "Quedan " + p.stock) + "</p>";
+    return '<p class="stock">' + (p.stock === 1 ? "🔥 ¡Última unidad!" : "🔥 ¡Últimas unidades! Quedan " + p.stock) + "</p>";
   }
 
   function photos(p) {
@@ -134,7 +134,10 @@
   function priceHtml(p) {
     if (isAgotado(p)) return '<span class="product-price consultar">Agotado</span>';
     return find(p.id)
-      ? '<span class="product-price">' + money(p.precio) + "</span>"
+      ? '<span class="precios">' +
+          (precioActual(p) < p.precio ? '<span class="precio-antes">' + money(p.precio) + "</span>" : "") +
+          '<span class="product-price">' + money(precioActual(p)) + "</span>" +
+        "</span>"
       : '<span class="product-price consultar">Consultar precio</span>';
   }
 
@@ -148,7 +151,7 @@
   }
 
   function productCard(p) {
-    var badge = isAgotado(p) ? "Agotado" : p.etiqueta;
+    var badge = isAgotado(p) ? "Agotado" : (precioActual(p) < p.precio ? OFERTA.etiqueta : p.etiqueta);
     return (
       '<article class="product' + (isAgotado(p) ? " is-agotado" : "") + '">' +
         '<button type="button" class="product-img" data-detail="' + esc(p.id) + '" aria-label="Ver detalle de ' + esc(p.marca + " " + p.nombre) + '">' +
@@ -186,7 +189,7 @@
         "<p>" + esc(p.descripcion) + "</p>" +
         (tipo ? '<p class="detail-uso"><strong>Uso:</strong> ' + esc(tipo.uso) + "</p>" : "") +
         (p.incluye ? '<p class="detail-uso"><strong>Incluye:</strong> ' + esc(p.incluye) + "</p>" : "") +
-        (linea && linea.promo ? '<p class="linea-promo">🎁 ' + esc(linea.promo) + "</p>" : "") +
+        (linea && linea.promo && ofertaActiva() ? '<p class="linea-promo">🎁 ' + esc(linea.promo) + "</p>" : "") +
         (linea && linea.detalle ? '<p class="detail-steel">' + esc(linea.detalle) + "</p>" : "") +
         '<div class="detail-price">' + priceHtml(p) + "</div>" +
         stockHtml(p) +
@@ -263,7 +266,7 @@
     return Object.keys(cart).map(function (id) { return { p: find(id), qty: cart[id] }; })
       .filter(function (l) { return l.p && l.qty > 0; });
   }
-  function total() { return lines().reduce(function (s, l) { return s + l.p.precio * l.qty; }, 0); }
+  function total() { return lines().reduce(function (s, l) { return s + precioActual(l.p) * l.qty; }, 0); }
 
   function renderCart() {
     var ls = lines();
@@ -276,8 +279,8 @@
       return (
         '<li class="cart-item">' +
           '<span class="name">' + esc(l.p.marca + " " + l.p.nombre) + "</span>" +
-          "<strong>" + money(l.p.precio * l.qty) + "</strong>" +
-          '<span class="sub">' + money(l.p.precio) + " c/u</span>" +
+          "<strong>" + money(precioActual(l.p) * l.qty) + "</strong>" +
+          '<span class="sub">' + money(precioActual(l.p)) + " c/u</span>" +
           '<span class="qty">' +
             '<button type="button" data-dec="' + esc(l.p.id) + '" aria-label="Quitar uno">−</button>' +
             "<span>" + l.qty + "</span>" +
@@ -355,7 +358,7 @@
 
   function whatsappOrder(data, pagado) {
     var txt = (pagado ? "Hola Aogane, acabo de pagar este pedido con Mercado Pago:\n" : "Hola Aogane, quiero hacer este pedido:\n") +
-      lines().map(function (l) { return "• " + l.qty + " × " + l.p.marca + " " + l.p.nombre + " (" + money(l.p.precio * l.qty) + ")"; }).join("\n") +
+      lines().map(function (l) { return "• " + l.qty + " × " + l.p.marca + " " + l.p.nombre + " (" + money(precioActual(l.p) * l.qty) + ")"; }).join("\n") +
       "\nTotal: " + money(total()) +
       "\nEntrega: " + (data.entrega === "regiones" ? "Envío a regiones (por pagar) – " + data.direccion : "Retiro en Metro Grecia") +
       "\nNombre: " + data.nombre + "\nTeléfono: " + data.telefono;
@@ -448,6 +451,10 @@
     if (e.target.tagName === "A") { $("#nav").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
   });
 
+  // Oculta los avisos de la oferta cuando ya terminó
+  if (!ofertaActiva()) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-oferta]"), function (el) { el.remove(); });
+  }
   renderAfilado();
   renderFilters();
   renderProducts();

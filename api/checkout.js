@@ -1,7 +1,7 @@
 // Función de Vercel: crea un pago en Mercado Pago y devuelve el link de pago.
 // Requiere la variable de entorno MP_ACCESS_TOKEN (configúrala en Vercel, nunca en el código).
 
-const { PRODUCTS } = require("../products.js");
+const { PRODUCTS, precioActual } = require("../products.js");
 
 module.exports = async function handler(req, res) {
   const token = process.env.MP_ACCESS_TOKEN;
@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
       id: p.id,
       title: `${p.marca} ${p.nombre}`,
       quantity: qty,
-      unit_price: p.precio,
+      unit_price: precioActual(p),
       currency_id: "CLP"
     });
   }
