@@ -344,14 +344,14 @@
   var DATOS = KEY + "-cliente";
   try {
     var guardado = JSON.parse(localStorage.getItem(DATOS)) || {};
-    ["nombre", "telefono", "direccion"].forEach(function (k) { if (guardado[k]) form[k].value = guardado[k]; });
+    ["nombre", "email", "telefono", "direccion"].forEach(function (k) { if (guardado[k]) form[k].value = guardado[k]; });
     if (guardado.entrega) form.entrega.value = guardado.entrega;
   } catch (e) {}
   updateEntrega();
   function rememberCliente(data) {
     try {
       localStorage.setItem(DATOS, JSON.stringify({
-        nombre: data.nombre, telefono: data.telefono, direccion: data.direccion, entrega: data.entrega
+        nombre: data.nombre, email: data.email, telefono: data.telefono, direccion: data.direccion, entrega: data.entrega
       }));
     } catch (e) {}
   }
@@ -387,6 +387,7 @@
     var data = {
       entrega: form.entrega.value,
       nombre: form.nombre.value.trim(),
+      email: form.email.value.trim(),
       telefono: form.telefono.value.trim(),
       direccion: form.direccion.value.trim()
     };
@@ -421,6 +422,29 @@
           whatsappOrder(data) + '" target="_blank" rel="noopener">Envía tu pedido por WhatsApp</a> y te ayudamos a pagar.';
       });
   });
+
+  // Retomar un carrito desde el correo de recordatorio (?carrito=...)
+  var carritoGuardado = new URLSearchParams(location.search).get("carrito");
+  if (carritoGuardado) {
+    history.replaceState(null, "", location.pathname + "#tienda");
+    fetch("/api/carrito?id=" + encodeURIComponent(carritoGuardado))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return;
+        if (j.estado === "pagado") { alert("¡Esta compra ya está pagada! Gracias por confiar en Aogane."); return; }
+        var nuevo = {};
+        j.items.forEach(function (i) {
+          var p = find(i.id);
+          if (p) nuevo[i.id] = Math.min(i.qty, maxQty(p));
+        });
+        if (!Object.keys(nuevo).length) {
+          alert("Los productos de tu carrito ya no están disponibles. Revisa la tienda o escríbenos por WhatsApp.");
+          return;
+        }
+        cart = nuevo; save(); renderCart(); openCart();
+      })
+      .catch(function () {});
+  }
 
   // Mensaje al volver desde Mercado Pago
   var estado = new URLSearchParams(location.search).get("pago");

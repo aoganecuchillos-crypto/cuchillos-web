@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -266,6 +266,7 @@
           <label class="radio"><input type="radio" name="entrega" value="regiones"> Envío a regiones <small>(por pagar, de cargo del cliente)</small></label>
         </fieldset>
         <label>Nombre <input name="nombre" required autocomplete="name"></label>
+        <label>Correo <input name="email" type="email" required autocomplete="email" placeholder="para enviarte el detalle de tu pedido"></label>
         <label>Teléfono <input name="telefono" type="tel" required autocomplete="tel"></label>
         <label class="only-regiones" hidden>Dirección y ciudad <input name="direccion" autocomplete="street-address"></label>
         <div class="cart-total"><span>Total</span><strong id="cartTotal">$0</strong></div>
@@ -288,8 +289,8 @@
     </symbol>
   </svg>
 
-  <script src="products.js"></script>
-  <script src="app.js"></script>
+  <script src="products.js?v=2"></script>
+  <script src="app.js?v=2"></script>
   <!-- Contador de visitas de Vercel (se activa en el panel: Analytics → Enable) -->
   <script defer src="/_vercel/insights/script.js"></script>
 </body>

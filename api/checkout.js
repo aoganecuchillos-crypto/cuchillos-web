@@ -2,6 +2,7 @@
 // Requiere la variable de entorno MP_ACCESS_TOKEN (configúrala en Vercel, nunca en el código).
 
 const { PRODUCTS, precioActual } = require("../products.js");
+const { registrarInicioDeCompra, limpiarEmail } = require("./_lib/carritos");
 
 module.exports = async function handler(req, res) {
   const token = process.env.MP_ACCESS_TOKEN;
@@ -41,15 +42,31 @@ module.exports = async function handler(req, res) {
   }
   if (!items.length) return res.status(400).json({ error: "Carrito vacío" });
 
-  const origin = `https://${req.headers["x-forwarded-host"] || req.headers.host}`;
+  const email = limpiarEmail(cliente.email);
+  if (cliente.email && !email) return res.status(400).json({ error: "Revisa tu correo: parece que tiene un error" });
+
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  const origin = `https://${host}`;
   const entrega = cliente.entrega === "regiones"
     ? `Envío a regiones (por pagar): ${String(cliente.direccion || "").slice(0, 200)}`
     : "Retiro en Metro Grecia";
+  const total = items.reduce((s, i) => s + i.unit_price * i.quantity, 0);
+
+  // Guarda el carrito y programa los recordatorios (si la base de datos está conectada)
+  const { id: carritoId } = await registrarInicioDeCompra({
+    cliente: {
+      nombre: String(cliente.nombre || "").slice(0, 100),
+      email,
+      telefono: String(cliente.telefono || "").slice(0, 30),
+      entrega
+    },
+    items: items.map((i) => ({ id: i.id, nombre: i.title, qty: i.quantity, precio: i.unit_price })),
+    total
+  });
 
   const preference = {
     items,
-    // El correo lo pide Mercado Pago al pagar; aquí solo va el nombre
-    payer: { name: String(cliente.nombre || "").slice(0, 100) },
+    payer: email ? { name: String(cliente.nombre || "").slice(0, 100), email } : { name: String(cliente.nombre || "").slice(0, 100) },
     back_urls: {
       success: `${origin}/?pago=ok`,
       pending: `${origin}/?pago=pendiente`,
@@ -57,12 +74,16 @@ module.exports = async function handler(req, res) {
     },
     auto_return: "approved",
     statement_descriptor: "AOGANE",
+    external_reference: carritoId,
     metadata: {
       entrega,
       telefono: String(cliente.telefono || "").slice(0, 30),
-      nombre: String(cliente.nombre || "").slice(0, 100)
+      nombre: String(cliente.nombre || "").slice(0, 100),
+      email
     }
   };
+  // Mercado Pago avisa a la página cuando un pago se aprueba (solo en el sitio publicado)
+  if (!/^(localhost|127\.)/.test(String(host))) preference.notification_url = `${origin}/api/mp-webhook`;
 
   try {
     const r = await fetch("https://api.mercadopago.com/checkout/preferences", {

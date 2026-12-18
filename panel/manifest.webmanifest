@@ -1,0 +1,16 @@
+{
+  "name": "Aogane · Panel",
+  "short_name": "Aogane",
+  "description": "Ventas, clientes, carritos y restaurantes de Aogane",
+  "start_url": "/panel/",
+  "scope": "/panel/",
+  "display": "standalone",
+  "background_color": "#192340",
+  "theme_color": "#192340",
+  "lang": "es-CL",
+  "icons": [
+    { "src": "/panel/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/panel/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/panel/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
