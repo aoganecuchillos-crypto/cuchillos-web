@@ -266,7 +266,17 @@
     return Object.keys(cart).map(function (id) { return { p: find(id), qty: cart[id] }; })
       .filter(function (l) { return l.p && l.qty > 0; });
   }
-  function total() { return lines().reduce(function (s, l) { return s + precioActual(l.p) * l.qty; }, 0); }
+  function subtotal() { return lines().reduce(function (s, l) { return s + precioActual(l.p) * l.qty; }, 0); }
+  // Cupón aplicado en el carrito: { codigo, porcentaje }. El descuento real lo calcula el servidor.
+  var cupon = null;
+  function descuento() {
+    if (!cupon) return 0;
+    return lines().reduce(function (s, l) {
+      var p = precioActual(l.p);
+      return s + (p - Math.round(p * (100 - cupon.porcentaje) / 1000) * 10) * l.qty;
+    }, 0);
+  }
+  function total() { return subtotal() - descuento(); }
 
   function renderCart() {
     var ls = lines();
@@ -290,6 +300,11 @@
         "</li>"
       );
     }).join("");
+    $("#cartDesc").hidden = !cupon || !ls.length;
+    if (cupon) {
+      $("#cartDescLabel").textContent = "(" + cupon.porcentaje + "% · " + cupon.codigo + ")";
+      $("#cartDescMonto").textContent = "−" + money(descuento());
+    }
     $("#cartTotal").textContent = money(total());
   }
 
@@ -406,7 +421,8 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         items: lines().map(function (l) { return { id: l.p.id, qty: l.qty }; }),
-        cliente: data
+        cliente: data,
+        cupon: cupon ? cupon.codigo : undefined
       })
     })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
@@ -415,12 +431,105 @@
         try { localStorage.setItem(KEY + "-pedido", whatsappOrder(data, true)); } catch (e) {}
         window.location.href = j.url;
       })
-      .catch(function () {
-        // Si el pago online aún no está configurado, el pedido se envía por WhatsApp
+      .catch(function (err) {
         btn.disabled = false;
+        // Problema con el cupón: se avisa y se puede pagar sin él
+        if (err && err.cupon) {
+          quitarCupon();
+          cuponMsg(err.error + ". Puedes pagar sin cupón.", "bad");
+          msg.textContent = "";
+          return;
+        }
+        // Si el pago online aún no está configurado, el pedido se envía por WhatsApp
         msg.innerHTML = 'El pago online no está disponible en este momento. <a href="' +
           whatsappOrder(data) + '" target="_blank" rel="noopener">Envía tu pedido por WhatsApp</a> y te ayudamos a pagar.';
       });
+  });
+
+  // ---------- Cupón de descuento ----------
+  var CUPON_KEY = KEY + "-cupon";
+  function cuponMsg(t, tipo) { var m = $("#cuponMsg"); m.textContent = t || ""; m.className = "cupon-msg" + (tipo ? " " + tipo : ""); }
+  function quitarCupon() { cupon = null; try { localStorage.removeItem(CUPON_KEY); } catch (e) {} renderCart(); }
+  function aplicarCupon(codigo, silencioso) {
+    codigo = String(codigo || "").trim().toUpperCase();
+    if (!codigo) { quitarCupon(); cuponMsg(""); return; }
+    $("#cuponInput").value = codigo;
+    if (!silencioso) cuponMsg("Revisando…");
+    fetch("/api/cupon?codigo=" + encodeURIComponent(codigo))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { quitarCupon(); if (!silencioso) cuponMsg(j.error || "Cupón no válido", "bad"); return; }
+        cupon = { codigo: j.codigo, porcentaje: j.porcentaje };
+        try { localStorage.setItem(CUPON_KEY, j.codigo); } catch (e) {}
+        cuponMsg("✓ " + j.porcentaje + "% de descuento aplicado", "ok");
+        renderCart();
+      })
+      .catch(function () { if (!silencioso) cuponMsg("No pudimos revisar el cupón. Intenta de nuevo.", "bad"); });
+  }
+  $("#cuponBtn").addEventListener("click", function () { aplicarCupon($("#cuponInput").value); });
+  $("#cuponInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); aplicarCupon(this.value); }
+  });
+  // Cupón que llega desde el correo (?cupon=) o que ya se había guardado
+  var cuponUrl = new URLSearchParams(location.search).get("cupon");
+  var cuponGuardado = null;
+  try { cuponGuardado = localStorage.getItem(CUPON_KEY); } catch (e) {}
+  if (cuponUrl) {
+    try { localStorage.setItem(KEY + "-promo-visto", "1"); } catch (e) {}
+    history.replaceState(null, "", location.pathname + "#tienda");
+  }
+  if (cuponUrl || cuponGuardado) aplicarCupon(cuponUrl || cuponGuardado, !cuponUrl);
+
+  // ---------- Ventana "Activa tu 10%" (1,5 segundos después de entrar, una sola vez) ----------
+  var promo = $("#promo");
+  function cerrarPromo() {
+    try { localStorage.setItem(KEY + "-promo-visto", "1"); } catch (e) {}
+    if (promo.open) promo.close();
+  }
+  (function () {
+    var visto = false;
+    try { visto = Boolean(localStorage.getItem(KEY + "-promo-visto")); } catch (e) {}
+    var qs = new URLSearchParams(location.search);
+    if (visto || cuponGuardado || qs.get("carrito") || qs.get("pago") || typeof promo.showModal !== "function") return;
+    fetch("/api/cupon?a=estado")
+      .then(function (r) { return r.ok ? r.json() : { activo: false }; })
+      .then(function (j) {
+        if (!j.activo) return;
+        setTimeout(function () {
+          if (document.querySelector(".drawer.open") || dialog.open) return;
+          promo.showModal();
+        }, 1500);
+      })
+      .catch(function () {});
+  })();
+  $("#promoClose").addEventListener("click", cerrarPromo);
+  $("#promoSkip").addEventListener("click", cerrarPromo);
+  promo.addEventListener("cancel", function () { try { localStorage.setItem(KEY + "-promo-visto", "1"); } catch (e) {} });
+  promo.addEventListener("click", function (e) { if (e.target === promo) cerrarPromo(); });
+  $("#promoForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target, m = $("#promoMsg"), b = f.querySelector("button");
+    var email = f.email.value.trim();
+    b.disabled = true; m.className = "promo-msg"; m.textContent = "Activando…";
+    fetch("/api/cupon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
+      .then(function (j) {
+        try { localStorage.setItem(KEY + "-promo-visto", "1"); } catch (e) {}
+        if (!form.email.value) form.email.value = email;
+        f.hidden = true; $("#promoSkip").hidden = true;
+        m.className = "promo-msg ok";
+        if (j.enviado) {
+          m.innerHTML = "¡Listo! 🎉 Te enviamos tu cupón a <strong>" + esc(email) + "</strong>.<br>Revisa tu correo (y la carpeta de spam).";
+        } else {
+          m.innerHTML = "¡Listo! 🎉 Este es tu cupón:<br><span class=\"promo-code\">" + esc(j.codigo) + "</span><br>Ya quedó aplicado en tu carrito.";
+          aplicarCupon(j.codigo, true);
+        }
+        var ver = document.createElement("a");
+        ver.className = "btn btn-primary btn-block"; ver.href = "#tienda"; ver.textContent = "Ver cuchillos";
+        ver.addEventListener("click", function () { promo.close(); });
+        m.after(ver);
+      })
+      .catch(function (err) { b.disabled = false; m.textContent = (err && err.error) || "No pudimos activar tu cupón. Intenta de nuevo."; });
   });
 
   // Retomar un carrito desde el correo de recordatorio (?carrito=...)
@@ -479,6 +588,25 @@
   if (!ofertaActiva()) {
     Array.prototype.forEach.call(document.querySelectorAll("[data-oferta]"), function (el) { el.remove(); });
   }
+  // ---------- Vitrina de la portada ----------
+  function renderHero() {
+    var ids = ["dv-cleaver", "dv-gyuto", "xz-f3-sakimaru", "dv-yanagiba", "xz-pm8b-bunka", "dv-deba"];
+    var elegidos = ids.map(find).filter(Boolean).slice(0, 3);
+    if (elegidos.length < 3) {
+      PRODUCTS.forEach(function (p) { if (elegidos.length < 3 && find(p.id) && elegidos.indexOf(p) < 0) elegidos.push(p); });
+    }
+    $("#heroVitrina").innerHTML = elegidos.map(function (p, i) {
+      var oferta = precioActual(p) < p.precio;
+      var quedan = typeof p.stock === "number" && p.stock <= 2 ? (p.stock === 1 ? "Última unidad" : "Quedan " + p.stock) : "";
+      return '<button type="button" class="vitrina-card v' + i + '" data-detail="' + esc(p.id) + '">' +
+        '<img src="' + esc((p.imagenes || [])[0] || "") + '" alt="Cuchillo ' + esc(p.marca + " " + p.nombre) + '"' + (i ? ' loading="lazy"' : "") + ">" +
+        (quedan ? '<span class="vitrina-stock">🔥 ' + quedan + "</span>" : "") +
+        '<span class="vitrina-info"><span class="vitrina-nombre">' + esc(p.marca + " " + p.nombre) + "</span>" +
+        '<span class="vitrina-precio">' + (oferta ? "<s>" + money(p.precio) + "</s> " : "") + money(precioActual(p)) + "</span></span>" +
+        "</button>";
+    }).join("");
+  }
+  renderHero();
   renderAfilado();
   renderFilters();
   renderProducts();

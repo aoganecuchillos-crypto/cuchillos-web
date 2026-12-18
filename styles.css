@@ -430,3 +430,85 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 .5em; }
   .care, .care ul { grid-template-columns: 1fr; }
   .brand-kanji { display: none; }
 }
+
+/* ---------- Cupón en el carrito ---------- */
+.cupon-box { display: grid; gap: 6px; }
+.cupon-box label { font-size: 14px; font-weight: 500; }
+.cupon-row { display: flex; gap: 8px; }
+.cupon-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+.cupon-row .btn { padding: 10px 16px; font-size: 14px; }
+.cupon-msg { margin: 0; font-size: 13px; min-height: 1em; color: var(--muted); }
+.cupon-msg.ok { color: #1f8a4c; font-weight: 600; }
+.cupon-msg.bad { color: #c0392b; }
+.cart-desc { display: flex; justify-content: space-between; color: #1f8a4c; font-weight: 600; font-size: 15px; }
+
+/* ---------- Ventana del cupón de bienvenida ---------- */
+.promo { border: 0; padding: 0; border-radius: 20px; width: min(760px, 94vw); max-height: 92vh; overflow: hidden; display: none; grid-template-columns: 1fr 1fr; background: var(--card); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.promo[open] { display: grid; animation: promo-in .35s ease-out; }
+.promo::backdrop { background: rgba(22, 34, 59, .6); }
+@keyframes promo-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+.promo-close { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(255,255,255,.9); }
+.promo-img { background: var(--ink) url("img/daovua/cleaver-1.jpg") center / cover no-repeat; min-height: 100%; }
+.promo-body { padding: 36px 32px 26px; display: grid; gap: 12px; align-content: center; text-align: center; }
+.promo-kicker { margin: 0; color: var(--orange); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
+.promo h2 { margin: 0; font-size: clamp(26px, 3.4vw, 34px); }
+.promo h2 span { color: var(--orange); }
+.promo-text { margin: 0; color: var(--muted); }
+.promo-form { display: grid; gap: 10px; margin-top: 6px; }
+.promo-form input { padding: 13px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; text-align: center; }
+.promo-msg { margin: 0; font-size: 14px; min-height: 1.2em; color: #c0392b; }
+.promo-msg.ok { color: #1f8a4c; font-weight: 600; }
+.promo-code { display: inline-block; margin-top: 6px; padding: 8px 14px; border: 2px dashed var(--orange); border-radius: 10px; font-weight: 800; letter-spacing: .06em; color: var(--ink); font-size: 18px; }
+.promo-skip { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+@media (max-width: 640px) {
+  .promo { grid-template-columns: 1fr; }
+  .promo-img { min-height: 150px; }
+  .promo-body { padding: 22px 20px 18px; }
+}
+
+/* ---------- Portada enfocada en ventas ---------- */
+.hero-venta { grid-template-columns: 1fr 1fr; }
+.hero-venta .lead { max-width: 34em; }
+.btn-big { padding: 16px 30px; font-size: 17px; }
+.hero-oferta { display: inline-block; margin: 4px 0 0; padding: 8px 14px; border-radius: 999px; background: #fde9e0; color: var(--orange-deep); font-size: 15px; }
+.hero-trust { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 6px; color: var(--muted); font-size: 15px; }
+.hero-ig { display: inline-block; margin-top: 16px; font-size: 14px; color: var(--blue); text-decoration: none; }
+.hero-ig:hover { text-decoration: underline; }
+.hero-vitrina { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
+.vitrina-card { position: relative; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); cursor: pointer; text-align: left; font: inherit; color: inherit; transition: transform .2s; }
+.vitrina-card:hover { transform: translateY(-4px); }
+.vitrina-card.v1 { margin-top: 36px; }
+.vitrina-card.v2 { margin-top: 72px; }
+.vitrina-card img { width: 100%; aspect-ratio: 9 / 15; object-fit: cover; }
+.vitrina-stock { position: absolute; top: 10px; left: 10px; background: var(--orange); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+.vitrina-info { display: grid; gap: 2px; padding: 10px 12px 12px; }
+.vitrina-nombre { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.vitrina-precio { font-family: var(--serif); font-weight: 800; color: var(--orange); font-size: 17px; }
+.vitrina-precio s { color: var(--muted); font-family: var(--sans); font-weight: 400; font-size: 12px; }
+@media (max-width: 900px) {
+  .hero-venta { grid-template-columns: 1fr; }
+  .hero-vitrina { order: 0; }
+}
+@media (max-width: 720px) {
+  .hero-venta .hero-cta .btn { width: 100%; }
+  .hero-vitrina { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: -16px; padding: 4px 16px 10px; }
+  .vitrina-card { flex: 0 0 62%; scroll-snap-align: start; }
+  .vitrina-card.v1, .vitrina-card.v2 { margin-top: 0; }
+  .vitrina-card img { aspect-ratio: 4 / 5; }
+  .hero-trust { font-size: 14px; }
+}
+@media (max-width: 720px) {
+  .hero-venta { display: flex; flex-direction: column; gap: 14px; }
+  .hero-venta .hero-text { display: contents; }
+  .hero-venta .eyebrow { order: 1; margin: 0; }
+  .hero-venta h1 { order: 2; margin: 0; }
+  .hero-venta .hero-vitrina { order: 3; }
+  .hero-venta .hero-oferta { order: 4; margin: 0; }
+  .hero-venta .hero-cta { order: 5; margin-top: 0; }
+  .hero-venta .lead { order: 6; margin: 0; }
+  .hero-venta .hero-trust { order: 7; margin-top: 0; }
+  .hero-venta .hero-ig { order: 8; margin-top: 0; }
+  .vitrina-card { flex-basis: 46%; }
+  .vitrina-card img { aspect-ratio: 3 / 4; }
+}
+@media (max-width: 720px) { .hero-venta .hero-cta { width: 100%; } .hero-venta .hero-cta .btn { width: 100%; } }

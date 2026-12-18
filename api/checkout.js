@@ -3,6 +3,7 @@
 
 const { PRODUCTS, precioActual } = require("../products.js");
 const { registrarInicioDeCompra, limpiarEmail } = require("./_lib/carritos");
+const cupones = require("./_lib/cupones");
 
 module.exports = async function handler(req, res) {
   const token = process.env.MP_ACCESS_TOKEN;
@@ -50,6 +51,14 @@ module.exports = async function handler(req, res) {
   const entrega = cliente.entrega === "regiones"
     ? `Envío a regiones (por pagar): ${String(cliente.direccion || "").slice(0, 200)}`
     : "Retiro en Metro Grecia";
+  // Cupón de bienvenida: se valida en el servidor y se descuenta del precio de cada cuchillo
+  let cupon = null;
+  if (body.cupon) {
+    const v = await cupones.validar(body.cupon, email);
+    if (!v.ok) return res.status(400).json({ error: v.error, cupon: true });
+    cupon = v.codigo;
+    for (const i of items) i.unit_price = Math.round(i.unit_price * (100 - v.porcentaje) / 1000) * 10;
+  }
   const total = items.reduce((s, i) => s + i.unit_price * i.quantity, 0);
 
   // Guarda el carrito y programa los recordatorios (si la base de datos está conectada)
@@ -61,7 +70,8 @@ module.exports = async function handler(req, res) {
       entrega
     },
     items: items.map((i) => ({ id: i.id, nombre: i.title, qty: i.quantity, precio: i.unit_price })),
-    total
+    total,
+    cupon
   });
 
   const preference = {
@@ -79,7 +89,8 @@ module.exports = async function handler(req, res) {
       entrega,
       telefono: String(cliente.telefono || "").slice(0, 30),
       nombre: String(cliente.nombre || "").slice(0, 100),
-      email
+      email,
+      cupon
     }
   };
   // Mercado Pago avisa a la página cuando un pago se aprueba (solo en el sitio publicado)

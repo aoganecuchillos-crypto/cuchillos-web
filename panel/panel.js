@@ -190,7 +190,7 @@
     $("#lista").innerHTML = arr.length ? arr.map(function (c) {
       var wa = waLink(c.telefono, "Hola " + (c.nombre || "").split(" ")[0] + ", te escribo de Aogane 🔪");
       return '<div class="row nocheck"><div><h3>' + esc(c.nombre || c.email) + " " +
-        (c.compras ? '<span class="tag ok">' + c.compras + (c.compras === 1 ? " compra" : " compras") + "</span>" : '<span class="tag">Sin compras</span>') +
+        (c.compras ? '<span class="tag ok">' + c.compras + (c.compras === 1 ? " compra" : " compras") + "</span>" : '<span class="tag">Sin compras</span>') + (c.cupon ? ' <span class="tag orange">Cupón 10%</span>' : "") +
         '</h3><div class="meta">' + esc(c.email) + (c.telefono ? " · " + esc(c.telefono) : "") +
         "<br>Cliente desde " + fecha(c.creado) + " · " + (c.carritos || 0) + " carritos" + "</div></div>" +
         '<div class="right">' + (c.gastado ? '<span class="amount">' + money(c.gastado) + "</span>" : "") +

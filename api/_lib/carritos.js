@@ -77,7 +77,7 @@ async function cancelarRecordatorios(carrito) {
 }
 
 // Se llama al iniciar el pago. Nunca debe impedir que el cliente pague.
-async function registrarInicioDeCompra({ cliente, items, total }) {
+async function registrarInicioDeCompra({ cliente, items, total, cupon }) {
   const id = crypto.randomUUID();
   if (!db.dbListo()) return { id };
   const email = limpiarEmail(cliente.email);
@@ -108,7 +108,7 @@ async function registrarInicioDeCompra({ cliente, items, total }) {
     }
 
     const carrito = {
-      id, creado: ahora, estado: "pendiente", total, items,
+      id, creado: ahora, estado: "pendiente", total, items, cupon: cupon || null,
       cliente: { nombre: cliente.nombre || "", email, telefono: cliente.telefono || "", entrega: cliente.entrega || "" },
       correos: [], recordatorios: []
     };
@@ -152,6 +152,7 @@ async function marcarPagado(id, pago) {
   const recuperado = Date.now() - carrito.creado > 2 * HORA;
   Object.assign(carrito, { estado: "pagado", pagado: Date.now(), pagoId: pago.id, recuperado });
   await db.guardar("carritos", id, carrito);
+  if (carrito.cupon) await require("./cupones").marcarUsado(carrito.cupon, id);
 
   const email = carrito.cliente.email;
   if (email) {
