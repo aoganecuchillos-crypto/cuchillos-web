@@ -244,7 +244,7 @@
   var seleccion = {};
   var ESTADOS_REST = ["nuevo", "contactado", "respondió", "cliente", "no contactar"];
   var MENSAJE_BASE = "Hola equipo de {nombre}:\n\nSoy Matías, cocinero profesional y fundador de Aogane, un taller de afilado artesanal de cuchillos en Peñalolén. " +
-    "Afilamos a mano, en piedras de agua, para que los cuchillos de tu cocina corten como nuevos en cada servicio.\n\n" +
+    "Afilamos a mano para que los cuchillos de tu cocina corten como nuevos en cada servicio.\n\n" +
     "Trabajamos con restaurantes con precios especiales por volumen y podemos coordinar retiro y entrega.\n\n" +
     "¿Te gustaría que te enviemos una propuesta?\n\nSaludos,\nMatías · Aogane\nWhatsApp +56 9 7847 3454";
 
@@ -256,6 +256,15 @@
       var comunas = restCache.map(function (r) { return r.comuna; }).filter(Boolean)
         .filter(function (c, i, a) { return a.indexOf(c) === i; }).sort();
       view.innerHTML =
+        '<section class="auto" id="auto"><div class="auto-head"><h2>🤖 Envío automático</h2><span class="tag" id="autoEstado">…</span></div>' +
+        '<p class="muted" id="autoInfo">Cargando…</p>' +
+        '<div class="auto-row"><label class="switch"><input type="checkbox" id="autoActiva"> Activar envío automático</label>' +
+        '<label>Correos por día <input type="number" id="autoPorDia" min="1" max="50" value="15"></label></div>' +
+        '<p class="muted">Usa el asunto y el mensaje de abajo (“Redactar correo”). Se envía de lunes a viernes cerca de las 10:00, ' +
+        'solo a restaurantes en estado <strong>nuevo</strong> que tengan correo. Después quedan como <strong>contactado</strong>.</p>' +
+        '<div class="auto-row"><button class="btn btn-primary btn-small" id="autoGuardar">Guardar</button>' +
+        '<button class="btn btn-ghost btn-small" id="autoAhora">Enviar el lote de hoy ahora</button></div>' +
+        '<p class="msg" id="autoMsg"></p></section>' +
         '<details class="compose" id="compose"><summary><strong>✉️ Redactar correo a los seleccionados</strong></summary>' +
         '<input id="asunto" placeholder="Asunto" value="Afilado profesional de cuchillos para {nombre}">' +
         '<textarea id="mensaje" rows="9">' + esc(MENSAJE_BASE) + "</textarea>" +
@@ -282,6 +291,9 @@
         descargarCSV("restaurantes-aogane.csv", ["nombre", "comuna", "tipo", "email", "telefono", "whatsapp", "web", "instagram", "direccion", "estado", "notas"], restCache);
       });
       $("#enviarBtn").addEventListener("click", enviarCorreos);
+      $("#autoGuardar").addEventListener("click", guardarAuto);
+      $("#autoAhora").addEventListener("click", enviarAutoAhora);
+      cargarAuto();
       pintarRestaurantes();
     }).catch(error);
   }
@@ -341,6 +353,45 @@
     var t = e.target.closest("[data-editar]");
     if (t) abrirRest(restCache.filter(function (r) { return r.id === t.dataset.editar; })[0]);
   });
+
+  // ---------- Envío automático ----------
+  function pintarAuto(j) {
+    var c = j.campana;
+    $("#autoActiva").checked = c.activa;
+    $("#autoPorDia").value = c.porDia;
+    if (c.asunto) $("#asunto").value = c.asunto;
+    if (c.mensaje) $("#mensaje").value = c.mensaje;
+    var est = $("#autoEstado");
+    est.textContent = c.activa ? "Activo" : "Apagado";
+    est.className = "tag " + (c.activa ? "ok" : "");
+    var ultimo = (c.historial || [])[0];
+    var dias = j.pendientes ? Math.ceil(j.pendientes / (c.porDia || 15)) : 0;
+    $("#autoInfo").innerHTML = "Quedan <strong>" + j.pendientes + "</strong> restaurantes nuevos con correo" +
+      (j.pendientes && c.activa ? " (≈ " + dias + " días hábiles)" : "") + "." +
+      (ultimo ? " Último envío: " + fecha(ultimo.fecha) + " · " + ultimo.enviados + " correos." : "") +
+      (j.correosListos ? "" : " <strong>⚠ Falta activar Resend para que salgan los correos.</strong>");
+  }
+  function cargarAuto() {
+    api("campana").then(pintarAuto).catch(function (e) { $("#autoInfo").textContent = e.message; });
+  }
+  function guardarAuto() {
+    var msg = $("#autoMsg");
+    msg.className = "msg"; msg.textContent = "Guardando…";
+    api("campana", { body: { activa: $("#autoActiva").checked, porDia: $("#autoPorDia").value,
+      asunto: $("#asunto").value, mensaje: $("#mensaje").value } })
+      .then(function () { msg.className = "msg ok"; msg.textContent = "✓ Guardado"; cargarAuto(); })
+      .catch(function (e) { msg.className = "msg"; msg.textContent = e.message; });
+  }
+  function enviarAutoAhora() {
+    if (!confirm("¿Enviar ahora el lote de hoy con el mensaje guardado? No se puede deshacer.")) return;
+    var msg = $("#autoMsg");
+    msg.className = "msg"; msg.textContent = "Enviando…";
+    api("campana-ahora", { body: {} }).then(function (j) {
+      msg.className = j.enviados ? "msg ok" : "msg";
+      msg.textContent = j.enviados ? "✓ Enviados: " + j.enviados : (j.motivo || "No se envió nada.");
+      setTimeout(verRestaurantes, 2000);
+    }).catch(function (e) { msg.className = "msg"; msg.textContent = e.message; });
+  }
 
   function enviarCorreos() {
     var ids = Object.keys(seleccion).filter(function (k) { return seleccion[k]; });

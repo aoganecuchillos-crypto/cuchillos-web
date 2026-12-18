@@ -180,6 +180,39 @@ async function enviarRestaurantes({ ids, asunto, mensaje }) {
   return { enviados: validos.length, omitidos: elegidos.length - validos.length };
 }
 
+// ---------- Envío automático (campaña) ----------
+// Cada día hábil, el cron de Vercel envía el mensaje guardado a los restaurantes "nuevos" con correo.
+function hoyChile() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }); // AAAA-MM-DD
+}
+
+async function porContactar() {
+  const bajas = new Set((await db.redis("SMEMBERS", "bajas")) || []);
+  return (await db.todos("restaurantes"))
+    .filter((r) => r.email && r.estado === "nuevo" && !bajas.has(r.email))
+    .sort((x, y) => (x.creado || 0) - (y.creado || 0));
+}
+
+async function leerCampana() {
+  return Object.assign({ activa: false, porDia: 15, asunto: "", mensaje: "", ultimoDia: null, historial: [] },
+    (await db.leer("config", "campana")) || {});
+}
+
+async function campanaAutomatica() {
+  const cfg = await leerCampana();
+  if (!cfg.activa) return { enviados: 0, motivo: "El envío automático está apagado." };
+  if (!cfg.asunto || !cfg.mensaje) return { enviados: 0, motivo: "Falta guardar el asunto y el mensaje." };
+  const hoy = hoyChile();
+  if (cfg.ultimoDia === hoy) return { enviados: 0, motivo: "El lote de hoy ya se envió." };
+  const lote = (await porContactar()).slice(0, Math.min(Math.max(Number(cfg.porDia) || 15, 1), MAX_ENVIO));
+  if (!lote.length) return { enviados: 0, motivo: "No quedan restaurantes nuevos con correo." };
+  const r = await enviarRestaurantes({ ids: lote.map((x) => x.id), asunto: cfg.asunto, mensaje: cfg.mensaje });
+  cfg.ultimoDia = hoy;
+  cfg.historial = [{ fecha: Date.now(), enviados: r.enviados }].concat(cfg.historial || []).slice(0, 30);
+  await db.guardar("config", "campana", cfg);
+  return r;
+}
+
 // ---------- Rutas ----------
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -246,6 +279,24 @@ module.exports = async function handler(req, res) {
       await db.borrar("restaurantes", String(cuerpo(req).id || ""));
       return res.status(200).json({ ok: true });
     }
+    if (a === "campana" && req.method === "GET") {
+      const pendientes = await porContactar();
+      return res.status(200).json({ campana: await leerCampana(), pendientes: pendientes.length, correosListos: mail.resendListo() });
+    }
+    if (a === "campana" && req.method === "POST") {
+      const b = cuerpo(req);
+      const cfg = await leerCampana();
+      cfg.activa = Boolean(b.activa);
+      cfg.porDia = Math.min(Math.max(Math.floor(Number(b.porDia)) || 15, 1), MAX_ENVIO);
+      if (typeof b.asunto === "string") cfg.asunto = b.asunto.trim().slice(0, 150);
+      if (typeof b.mensaje === "string") cfg.mensaje = b.mensaje.trim().slice(0, 5000);
+      if (cfg.activa && (!cfg.asunto || !cfg.mensaje)) return res.status(400).json({ error: "Escribe el asunto y el mensaje antes de activarlo." });
+      await db.guardar("config", "campana", cfg);
+      return res.status(200).json({ campana: cfg });
+    }
+    if (a === "campana-ahora" && req.method === "POST") {
+      return res.status(200).json(await campanaAutomatica());
+    }
     if (a === "enviar" && req.method === "POST") {
       return res.status(200).json(await enviarRestaurantes(cuerpo(req)));
     }
@@ -255,3 +306,5 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: e.message });
   }
 };
+
+module.exports.campanaAutomatica = campanaAutomatica;
