@@ -243,10 +243,7 @@
   var restCache = [];
   var seleccion = {};
   var ESTADOS_REST = ["nuevo", "contactado", "respondió", "cliente", "no contactar"];
-  var MENSAJE_BASE = "Hola equipo de {nombre}:\n\nSoy Matías, cocinero profesional y fundador de Aogane, un taller de afilado artesanal de cuchillos en Peñalolén. " +
-    "Afilamos a mano para que los cuchillos de tu cocina corten como nuevos en cada servicio.\n\n" +
-    "Trabajamos con restaurantes con precios especiales por volumen y podemos coordinar retiro y entrega.\n\n" +
-    "¿Te gustaría que te enviemos una propuesta?\n\nSaludos,\nMatías · Aogane\nWhatsApp +56 9 7847 3454";
+  var MENSAJE_BASE = "Hola equipo de {nombre}:\n\nSoy Matías, cocinero profesional y fundador de Aogane, un taller de afilado de cuchillos en Peñalolén.\n\nNos encantaría ser sus aliados en el afilado y la mantención de los cuchillos de su cocina. Armamos un plan mensual con valores preferenciales para restaurantes (desde $6.000 por cuchillo); se lo dejamos abajo en este correo.\n\nNos adaptamos a su servicio: coordinamos retiro y entrega antes o después del turno, para no interrumpir nunca la cocina.\n\nSi les interesa, respondan este correo o escríbannos por WhatsApp con unas fotos de sus cuchillos y cuántas piezas son, y les enviamos un presupuesto exacto.\n\n¡Que tengan un excelente turno!\n\nMatías · Aogane\nWhatsApp +56 9 7847 3454";
 
   function verRestaurantes() {
     cargando();
@@ -266,7 +263,7 @@
         '<button class="btn btn-ghost btn-small" id="autoAhora">Enviar el lote de hoy ahora</button></div>' +
         '<p class="msg" id="autoMsg"></p></section>' +
         '<details class="compose" id="compose"><summary><strong>✉️ Redactar correo a los seleccionados</strong></summary>' +
-        '<input id="asunto" placeholder="Asunto" value="Afilado profesional de cuchillos para {nombre}">' +
+        '<input id="asunto" placeholder="Asunto" value="Afilado de cuchillos para {nombre}">' +
         '<textarea id="mensaje" rows="9">' + esc(MENSAJE_BASE) + "</textarea>" +
         '<div class="foot"><span class="muted">Usa <code>{nombre}</code> para el nombre del restaurante. Se agrega solo el enlace para no recibir más correos. Máximo 50 por envío.</span>' +
         '<button class="btn btn-primary" id="enviarBtn" disabled>Enviar</button></div><p class="msg" id="envioMsg"></p></details>' +

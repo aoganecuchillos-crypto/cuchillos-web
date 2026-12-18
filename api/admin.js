@@ -142,6 +142,9 @@ function textoAHtml(texto) {
     `<p style="font-size:15px;line-height:1.6">${mail.esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 }
 
+// Hoja con los precios para restaurantes (img/propuesta-restaurantes.jpg), va debajo del texto.
+const IMAGEN_PROPUESTA = `<p style="margin:18px 0 6px;text-align:center"><img src="${mail.SITIO}/img/propuesta-restaurantes.jpg" width="500" alt="Plan de mantención y afilado Aogane para restaurantes: cuchillos grandes $10.000, medianos $8.000, pequeños $6.000" style="max-width:100%;height:auto;border:0"></p>`;
+
 async function enviarRestaurantes({ ids, asunto, mensaje }) {
   if (!mail.resendListo()) throw new Error("Los correos aún no están activados (falta RESEND_API_KEY).");
   if (!asunto || !mensaje) throw new Error("Falta el asunto o el mensaje.");
@@ -159,7 +162,7 @@ async function enviarRestaurantes({ ids, asunto, mensaje }) {
       subject: personalizar(asunto, r).slice(0, 150),
       html: mail.plantilla({
         titulo: mail.esc(personalizar(asunto, r)),
-        cuerpoHtml: textoAHtml(personalizar(mensaje, r)),
+        cuerpoHtml: textoAHtml(personalizar(mensaje, r)) + IMAGEN_PROPUESTA,
         boton: { texto: "Conoce Aogane", url: mail.SITIO + "/#afilado" },
         pie: `Recibes este correo porque tu restaurante publica este contacto. ` +
           `<a href="${baja}" style="color:#7a8094">No quiero recibir más correos</a>.`
