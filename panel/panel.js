@@ -243,7 +243,7 @@
   var restCache = [];
   var seleccion = {};
   var ESTADOS_REST = ["nuevo", "contactado", "respondió", "cliente", "no contactar"];
-  var MENSAJE_BASE = "Hola equipo de {nombre}:\n\n¡Feliz año! Soy Matías, cocinero profesional y fundador de Aogane, un taller de afilado de cuchillos en Peñalolén.\n\nComo cocinero sé lo que cuesta un servicio con cuchillos sin filo. Por eso armamos un plan de mantención mensual para restaurantes, con valores preferenciales desde $6.000 por cuchillo. Los precios van abajo en este correo.\n\nNos adaptamos a su cocina: coordinamos retiro y entrega antes o después del servicio, para que nunca se queden sin sus herramientas en pleno turno.\n\n¿Les gustaría una cotización? Respondan este correo con unas fotos de sus cuchillos y cuántos son, y les enviamos el presupuesto exacto.\n\n¡Que tengan un excelente servicio!\n\nMatías Bórquez · Aogane\nWhatsApp +56 9 7847 3454";
+  var MENSAJE_BASE = "Hola equipo de {nombre}:\n\n¡Feliz año! Soy Matías, cocinero profesional y fundador de Aogane, un taller de afilado de cuchillos en Peñalolén.\n\nComo cocinero sé lo que cuesta un servicio con cuchillos sin filo. Por eso armamos un plan de mantención mensual para restaurantes, con valores preferenciales desde $6.000 por cuchillo. Los precios van abajo en este correo.\n\nNos adaptamos a su cocina: coordinamos retiro y entrega antes o después del servicio, para que nunca se queden sin sus herramientas en pleno turno.\n\n¿Les gustaría una cotización? Escríbannos por correo o por Instagram (@aogane.cuchillos) con unas fotos de sus cuchillos y cuántos son, y les enviamos el presupuesto exacto.\n\n¡Que tengan un excelente servicio!\n\nMatías Bórquez · Aogane\nWhatsApp +56 9 7847 3454";
 
   function verRestaurantes() {
     cargando();

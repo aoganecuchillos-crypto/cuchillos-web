@@ -22,13 +22,13 @@ var AFILADO = [
 
 // Cada línea de cuchillos aparece como un bloque separado en la tienda
 // ============================================================
-//  OFERTA DE NAVIDAD (se apaga sola)
+//  OFERTA DE FIN DE AÑO (se apaga sola)
 //  Hasta la fecha "hasta" (hora de Chile) los productos con "precioOferta"
 //  se venden a ese precio y se muestran los avisos de la promo.
 //  Después vuelven solos los precios normales y se ocultan los avisos.
 // ============================================================
 var OFERTA = {
-  hasta: "2026-12-21T21:21:00-03:00", // 21-12 a las 21:21
+  hasta: "2027-01-01T00:00:00-03:00", // todo el 31-12, hasta las 23:59
   etiqueta: "Oferta + 4 afilados"
 };
 
@@ -46,7 +46,7 @@ var LINEAS = [
     id: "daovua",
     titulo: "Dao Vua · Forjado artesanal",
     // Promoción visible en la tienda y en la ficha mientras dure la OFERTA.
-    promo: "Oferta de Navidad: Dao Vua a $149.990 y te regalamos 4 afilados gratis para otros cuchillos que tengas en casa. Válido hasta el 21-12 a las 21:21.",
+    promo: "Oferta de fin de año: Dao Vua a $149.990 y te regalamos 4 afilados gratis para otros cuchillos que tengas en casa. Válido hasta el 31-12.",
     texto: "Forjados a mano en Vietnam en acero al carbono 52100. Filo muy agudo y duradero, fácil de reafilar. Todos incluyen su saya de madera.",
     // Se muestra en la ficha de cada cuchillo de esta línea
     detalle: "El 52100 es un acero alto en carbono y cromo, el mismo que se usa en rodamientos industriales por su resistencia. Su grano muy fino permite un filo agudísimo que dura más entre afilados y resiste el desgaste del uso diario. Se reafila con facilidad en piedra y, con el tiempo, desarrolla una pátina que lo protege y le da carácter único a cada hoja."
