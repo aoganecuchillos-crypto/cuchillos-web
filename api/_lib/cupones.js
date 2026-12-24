@@ -6,6 +6,7 @@ const db = require("./db");
 const mail = require("./email");
 
 const PORCENTAJE = 10;
+const ACTIVO = false; // cupón apagado. Para volver a usarlo: true (la ventana y el campo del carrito aparecen solos)
 
 function limpiarCodigo(c) {
   return String(c || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 30);
@@ -72,6 +73,7 @@ async function pedirCupon(email, nombre) {
 
 // Revisa si un cupón se puede usar. email es opcional (en el checkout sí se revisa)
 async function validar(codigo, email) {
+  if (!ACTIVO) return { ok: false, error: "Los cupones no están disponibles por ahora" };
   codigo = limpiarCodigo(codigo);
   if (!codigo) return { ok: false, error: "Escribe tu cupón" };
   if (!db.dbListo()) return { ok: false, error: "Los cupones aún no están disponibles" };
@@ -92,4 +94,4 @@ async function marcarUsado(codigo, carritoId) {
   await db.guardar("cupones", codigo, cupon);
 }
 
-module.exports = { PORCENTAJE, pedirCupon, validar, marcarUsado, limpiarCodigo };
+module.exports = { PORCENTAJE, ACTIVO, pedirCupon, validar, marcarUsado, limpiarCodigo };

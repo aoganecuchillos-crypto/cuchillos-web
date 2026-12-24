@@ -490,10 +490,13 @@
     var visto = false;
     try { visto = Boolean(localStorage.getItem(KEY + "-promo-visto")); } catch (e) {}
     var qs = new URLSearchParams(location.search);
-    if (visto || cuponGuardado || qs.get("carrito") || qs.get("pago") || typeof promo.showModal !== "function") return;
-    fetch("/api/cupon?a=estado")
+    // El campo del carrito y la ventana solo aparecen si el cupón está activo (api/_lib/cupones.js)
+    var estado = fetch("/api/cupon?a=estado")
       .then(function (r) { return r.ok ? r.json() : { activo: false }; })
-      .then(function (j) {
+      .catch(function () { return { activo: false }; })
+      .then(function (j) { $("#cuponBox").hidden = !j.activo; return j; });
+    if (visto || cuponGuardado || qs.get("carrito") || qs.get("pago") || typeof promo.showModal !== "function") return;
+    estado.then(function (j) {
         if (!j.activo) return;
         setTimeout(function () {
           if (document.querySelector(".drawer.open") || dialog.open) return;
@@ -584,6 +587,11 @@
     if (e.target.tagName === "A") { $("#nav").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
   });
 
+  // La decoración de Navidad se quita sola el 26-12
+  if (Date.now() >= Date.parse("2026-12-26T00:00:00-03:00")) {
+    document.documentElement.classList.add("sin-navidad");
+    $(".brand-logo").src = "img/logo.png";
+  }
   // Oculta los avisos de la oferta cuando ya terminó
   if (!ofertaActiva()) {
     Array.prototype.forEach.call(document.querySelectorAll("[data-oferta]"), function (el) { el.remove(); });

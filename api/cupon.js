@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   try {
     if (req.method === "GET") {
-      if ((req.query || {}).a === "estado") return res.status(200).json({ activo: db.dbListo(), porcentaje: cupones.PORCENTAJE });
+      if ((req.query || {}).a === "estado") return res.status(200).json({ activo: cupones.ACTIVO && db.dbListo(), porcentaje: cupones.PORCENTAJE });
       const r = await cupones.validar((req.query || {}).codigo);
       return res.status(r.ok ? 200 : 400).json(r);
     }
@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
       res.setHeader("Allow", "GET, POST");
       return res.status(405).json({ error: "Método no permitido" });
     }
-    if (!db.dbListo()) return res.status(503).json({ error: "Los cupones aún no están disponibles" });
+    if (!cupones.ACTIVO || !db.dbListo()) return res.status(503).json({ error: "Los cupones aún no están disponibles" });
 
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     const email = limpiarEmail(body.email);
